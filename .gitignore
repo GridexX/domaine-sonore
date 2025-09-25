@@ -16,7 +16,7 @@ backend/data/
 
 # Go specific
 backend/main
-backend/qr-tracker
+backend/tmp
 backend/*.exe
 
 # Node.js specific

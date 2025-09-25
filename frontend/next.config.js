@@ -8,6 +8,10 @@ const nextConfig = {
       bodySizeLimit: '6mb',
     }
   },
+  // Explicitly define environment variables for static export
+  env: {
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+  },
   images: {
     unoptimized: true,
     domains: [

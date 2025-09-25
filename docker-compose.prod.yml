@@ -1,0 +1,52 @@
+services:
+  backend:
+    container_name: domaine-sonore-backend
+    image: domaine-sonore-backend:latest
+    restart: unless-stopped
+    environment:
+      - ADMIN_TOKEN=${ADMIN_TOKEN}
+      - BACKEND_URL=${BACKEND_URL}
+      - GIN_MODE=${GIN_MODE}
+      - FRONTEND_URL=${FRONTEND_URL}
+    networks:
+      - domaine-sonore-network
+    expose:
+      - "8080"
+    volumes:
+      - backend-domaine-sonore-data:/app/data
+      - backend-domaine-sonore-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  frontend:
+    container_name: domaine-sonore-frontend
+    image: domaine-sonore-frontend:latest
+    restart: unless-stopped
+    networks:
+      - domaine-sonore-network
+      - npm
+    expose:
+      - "3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  backend-domaine-sonore-data:
+  backend-domaine-sonore-uploads:
+
+networks:
+  domaine-sonore-network:
+    name: domaine-sonore-network
+  npm:
+    external: true

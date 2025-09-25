@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useAuth } from "@/hooks/useAuth";
 
 interface NavButtonsProps {
   variant?: "desktop" | "mobile";
@@ -13,14 +14,7 @@ export function NavButtons({
   variant = "desktop",
   isFirstLoad = false,
 }: NavButtonsProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  useEffect(() => {
-    // Check if admin token exists
-    const token = localStorage.getItem('admin-token');
-    setIsAuthenticated(!!token);
-  }, []);
-
+  const { isAuthenticated } = useAuth();
 
   if (variant === "mobile") {
     return (

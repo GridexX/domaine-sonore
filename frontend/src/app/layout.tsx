@@ -37,7 +37,7 @@ export default function RootLayout({
             {children}
             <Footer />
           </div>
-          </ClientBody>
+        </ClientBody>
       </body>
     </html>
   );

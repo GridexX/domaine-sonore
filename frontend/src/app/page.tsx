@@ -1,17 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, FileText, Headphones, HeadphonesIcon, Instagram, Menu, Music, X } from "lucide-react";
+import { ArrowRight, FileText, Headphones, HeadphonesIcon, Instagram, Menu, Music, X, Calendar, MapPin, Clock, Mail, User, Users, CheckCircle, AlertCircle, Spotlight } from "lucide-react";
 import { Star } from "../components/ui/star";
 import Image from "next/image";
+import Link from "next/link";
 
 import Navbar from "@/components/ui/navbar";
+import api from "@/api/api";
+import { Newsletter } from "@/components/ui/newsletter";
+
+type Event = {
+  id: string;
+  imageUrl: string;
+  title: string;
+  tags: string[];
+  location: string;
+  description: string;
+  content: string;
+  startDate: string;
+  endDate: string;
+  createdAt: string;
+};
 
 
 export default function Home() {
+  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
+  const [totalEvents, setTotalEvents] = useState(10);
+  const [eventsLoading, setEventsLoading] = useState(true);
+  
+  useEffect(() => {
+    // Fetch upcoming events
+    api.get("/events")
+      .then(response => {
+        const events = response.data;
+        setTotalEvents(events.length);
+        const futureEvents = events.filter((event: Event) => new Date(event.startDate) > new Date());
+        setUpcomingEvents(futureEvents.slice(0, 3)); // Show only 3 upcoming events
+      })
+      .catch(error => console.error("Error fetching events:", error))
+      .finally(() => setEventsLoading(false));
+  }, []);
+
+  const formatEventDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  const isNewEvent = (createdAt: string) => {
+    const created = new Date(createdAt);
+    const now = new Date();
+    const diffDays = (now.getTime() - created.getTime()) / (1000 * 3600 * 24);
+    return diffDays <= 7; // Event is "new" if created within 7 days
+  };
 
 
   return (
@@ -153,33 +200,42 @@ export default function Home() {
               </div>
 
               {/* Completely redesigned metrics with hover effects */}
-              <div className="grid grid-cols-2 md:grid-cols-2 gap-4 md:gap-6 max-w-2xl mx-auto animate-fade-in-up opacity-0 animation-delay-1000 px-4 md:px-0">
+              <div className="grid grid-cols-3 md:grid-cols-3 gap-4 md:gap-6 max-w-2xl mx-auto animate-fade-in-up opacity-0 animation-delay-1000 px-4 md:px-0">
                 <div className="group cursor-pointer">
                   <div className="relative bg-gradient-to-br from-blue-500/10 to-cyan-500/10 backdrop-blur-md border border-blue-500/20 rounded-2xl md:rounded-3xl p-6 md:p-8 hover:border-blue-500/40 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2">
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-transparent rounded-2xl md:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div className="relative z-10">
+                    <div className="relative z-10 flex flex-col items-center">
+                      <div className="mb-3">
+                        <Headphones className="w-8 md:w-10 h-8 md:h-10 text-blue-400" />
+                      </div>
                       <div className="text-3xl md:text-4xl lg:text-5xl font-black bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent mb-2 md:mb-3">
-                        6
+                        3
                       </div>
                       <div className="text-gray-400 text-xs md:text-sm uppercase tracking-wider font-semibold">DJs</div>
                     </div>
                   </div>
                 </div>
-                {/* <div className="group cursor-pointer">
-                  <div className="relative bg-gradient-to-br from-cyan-500/10 to-sky-500/10 backdrop-blur-md border border-cyan-500/20 rounded-2xl md:rounded-3xl p-6 md:p-8 hover:border-cyan-500/40 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2">
+                <div className="group cursor-pointer">
+                  <div className="relative bg-gradient-to-br from-cyan-500/10 to-sky-500/10 backdrop-blur-md border border-blue-500/20 rounded-2xl md:rounded-3xl p-6 md:p-8 hover:border-blue-500/40 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2">
                     <div className="absolute inset-0 bg-gradient-to-br from-cyan-600/20 to-transparent rounded-2xl md:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div className="relative z-10">
-                      <div className="text-3xl md:text-4xl lg:text-5xl font-black bg-gradient-to-r from-cyan-400 to-sky-400 bg-clip-text text-transparent mb-2 md:mb-3">
-                        10
+                    <div className="relative z-10 flex flex-col items-center">
+                      <div className="mb-3">
+                        <Spotlight className="w-8 md:w-10 h-8 md:h-10 text-cyan-400" />
                       </div>
-                      <div className="text-gray-400 text-xs md:text-sm uppercase tracking-wider font-semibold">Soirées</div>
+                      <div className="text-3xl md:text-4xl lg:text-5xl font-black bg-gradient-to-r from-cyan-400 to-sky-400 bg-clip-text text-transparent mb-2 md:mb-3">
+                        {totalEvents}
+                      </div>
+                      <div className="text-gray-400 text-xs md:text-sm uppercase tracking-wider font-semibold">soirées</div>
                     </div>
                   </div>
-                </div> */}
+                </div>
                 <div className="group cursor-pointer">
                   <div className="relative bg-gradient-to-br from-sky-500/10 to-teal-500/10 backdrop-blur-md border border-sky-500/20 rounded-2xl md:rounded-3xl p-6 md:p-8 hover:border-sky-500/40 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2">
                     <div className="absolute inset-0 bg-gradient-to-br from-sky-600/20 to-transparent rounded-2xl md:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div className="relative z-10">
+                    <div className="relative z-10 flex flex-col items-center">
+                      <div className="mb-3">
+                        <Users className="w-8 md:w-10 h-8 md:h-10 text-sky-400" />
+                      </div>
                       <div className="text-3xl md:text-4xl lg:text-5xl font-black bg-gradient-to-r from-sky-400 to-teal-400 bg-clip-text text-transparent mb-2 md:mb-3">
                         1
                       </div>
@@ -187,25 +243,131 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-                {/* <div className="group cursor-pointer">
-                  <div className="relative bg-gradient-to-br from-teal-500/10 to-blue-500/10 backdrop-blur-md border border-teal-500/20 rounded-2xl md:rounded-3xl p-6 md:p-8 hover:border-teal-500/40 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2">
-                    <div className="absolute inset-0 bg-gradient-to-br from-teal-600/20 to-transparent rounded-2xl md:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div className="relative z-10">
-                      <div className="text-3xl md:text-4xl lg:text-5xl font-black bg-gradient-to-r from-teal-400 to-blue-400 bg-clip-text text-transparent mb-2 md:mb-3">
-                        256
-                      </div>
-                      <div className="text-gray-400 text-xs md:text-sm uppercase tracking-wider font-semibold">Miners</div>
-                    </div>
-                  </div>
-                </div> */}
               </div>
             </div>
           </div>
         </div>
       </div>
 
+      {/* Upcoming Events Section */}
+      <div className="relative py-16 md:py-24 bg-gradient-to-b from-black via-cyan-950/10 to-black">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="text-center mb-12 md:mb-16">
+            <div className="inline-flex items-center space-x-3 bg-gradient-to-r from-cyan-500/10 to-sky-500/10 backdrop-blur-sm border border-cyan-500/20 rounded-full px-6 py-3 mb-6 hover:border-cyan-500/40 transition-all duration-500">
+              <Calendar className="w-5 h-5 text-cyan-400" />
+              <span className="text-cyan-300 text-sm font-medium">
+                {upcomingEvents.length} Événement{upcomingEvents.length !== 1 ? 's' : ''} à venir
+              </span>
+            </div>
+            
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-white via-cyan-100 to-sky-200 bg-clip-text text-transparent">
+              Prochains événements
+            </h2>
+            <p className="sm:text-lg md:text-xl lg:text-2xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+              Découvrez nos prochaines soirées et réservez votre place pour une expérience musicale inoubliable
+            </p>
+          </div>
+
+          <div className="max-w-4xl mx-auto">
+            {eventsLoading ? (
+              <div className="flex justify-center py-12">
+                <div className="w-8 h-8 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin"></div>
+              </div>
+            ) : upcomingEvents.length > 0 ? (
+              <div className="flex flex-col space-y-6">
+                {upcomingEvents.map((event, index) => (
+                  <Link key={event.id} href={`/events/${event.id}`}>
+                    <Card className="group relative bg-black/40 border-cyan-500/20 backdrop-blur-2xl p-6 md:p-8 hover:border-cyan-400/60 transition-all duration-500 hover:shadow-2xl hover:shadow-cyan-500/20 hover:-translate-y-1 cursor-pointer rounded-2xl overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      
+                      <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-6">
+                        {/* Event Image */}
+                        <div className="relative w-full md:w-32 h-32 md:h-24 rounded-xl overflow-hidden flex-shrink-0">
+                          <Image
+                            src={event.imageUrl}
+                            alt={event.title}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          {isNewEvent(event.createdAt) && (
+                            <Badge className="absolute top-2 right-2 bg-gradient-to-r from-emerald-500 to-green-500 text-white text-xs px-2 py-1">
+                              Nouveau
+                            </Badge>
+                          )}
+                        </div>
+
+                        {/* Event Info */}
+                        <div className="flex-1">
+                          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                            <div className="flex-1">
+                              <h3 className="text-xl md:text-2xl font-bold text-white mb-2 group-hover:text-cyan-200 transition-colors duration-300">
+                                {event.title}
+                              </h3>
+                              <p className="text-gray-400 mb-3 line-clamp-2 group-hover:text-gray-300 transition-colors duration-300">
+                                {event.description}
+                              </p>
+                              
+                              <div className="flex flex-wrap gap-4 text-sm text-gray-400">
+                                <div className="flex items-center gap-2">
+                                  <Calendar className="w-4 h-4 text-cyan-400" />
+                                  <span>{formatEventDate(event.startDate)}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <MapPin className="w-4 h-4 text-sky-400" />
+                                  <span>{event.location}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Tags */}
+                            <div className="flex flex-wrap gap-2">
+                              {event.tags.slice(0, 3).map((tag, tagIndex) => (
+                                <Badge
+                                  key={tagIndex}
+                                  className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs px-2 py-1 hover:bg-cyan-500/30 transition-colors"
+                                >
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Arrow Icon */}
+                        <div className="hidden md:block">
+                          <ArrowRight className="w-6 h-6 text-gray-400 group-hover:text-cyan-400 group-hover:translate-x-2 transition-all duration-300" />
+                        </div>
+                      </div>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <Calendar className="w-16 h-16 text-gray-600 mx-auto mb-4" />
+                <p className="text-xl text-gray-400">Aucun événement à venir pour le moment</p>
+                <p className="text-gray-500 mt-2">Restez connectés pour nos prochaines annonces !</p>
+              </div>
+            )}
+
+            {upcomingEvents.length > 0 && (
+              <div className="text-center mt-8">
+                <Link href="/events">
+                  <Button className="bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white px-8 py-3 text-lg font-semibold rounded-xl transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/30">
+                    Voir tous les événements
+                    <ArrowRight className="w-5 h-5 ml-2" />
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+
+
       {/* Enhanced Features Section with better animations */}
-      <div className="relative py-16 md:py-32 bg-gradient-to-b from-transparent via-blue-950/10 to-black mt-12 md:mt-20">
+      <div className="relative py-16 md:py-32 bg-gradient-to-b from-black via-blue-950/10 to-black">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-12 md:mb-20">
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent">
@@ -290,6 +452,7 @@ export default function Home() {
           </div>
         </div>
       </div>
+      <Newsletter />
 
       {/* Enhanced Technical Specs Section */}
        {/*<div className="relative py-16 md:py-32 bg-gradient-to-b from-black via-blue-950/20 to-black">

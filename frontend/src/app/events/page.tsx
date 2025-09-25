@@ -290,7 +290,7 @@ export default function EventsPage() {
             {passedEvents.length > 0 && !searchTerm && !selectedTag && (
             <div className="max-w-7xl mx-auto mt-16 md:mt-24">
                 <h2 className="text-3xl md:text-4xl font-bold mb-6 bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent animate-fade-in-up opacity-0 animation-delay-400">
-                  Événements Passés
+                  Événements passés
                 </h2>
                 <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
                   {passedEvents.map((event, index) => 

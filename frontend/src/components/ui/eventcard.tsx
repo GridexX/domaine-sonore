@@ -37,7 +37,7 @@ export const EventCard = ({ event, index, isAdmin }: EventCardProps) => {
                           )}
                           style={{ animationDelay: `${index??0 * 200}ms` }}
                         >
-                          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                          <Link href={`/events/${event.id}`} className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                           
                           {/* Event Image */}
                           <div className="relative h-48 md:h-64 overflow-hidden">

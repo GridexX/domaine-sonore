@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, FileText, Headphones, HeadphonesIcon, Instagram, Menu, Music, X, Calendar, MapPin, Clock, Mail, User, Users, CheckCircle, AlertCircle, Spotlight } from "lucide-react";
+import { ArrowRight, FileText, Headphones, HeadphonesIcon, Instagram, Music,  Calendar, MapPin, Users, Spotlight } from "lucide-react";
 import { Star } from "../components/ui/star";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,20 +12,7 @@ import Link from "next/link";
 import Navbar from "@/components/ui/navbar";
 import api from "@/api/api";
 import { Newsletter } from "@/components/ui/newsletter";
-
-type Event = {
-  id: string;
-  imageUrl: string;
-  title: string;
-  tags: string[];
-  location: string;
-  description: string;
-  content: string;
-  startDate: string;
-  endDate: string;
-  createdAt: string;
-};
-
+import { Event } from "@/components/ui/eventcard";
 
 export default function Home() {
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
@@ -250,13 +237,13 @@ export default function Home() {
       </div>
 
       {/* Upcoming Events Section */}
-      <div className="relative py-16 md:py-24 bg-gradient-to-b from-black via-cyan-950/10 to-black">
+      <div className="relative py-16 md:py-24 bg-gradient-to-b from-transparent to-black/70">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-12 md:mb-16">
             <div className="inline-flex items-center space-x-3 bg-gradient-to-r from-cyan-500/10 to-sky-500/10 backdrop-blur-sm border border-cyan-500/20 rounded-full px-6 py-3 mb-6 hover:border-cyan-500/40 transition-all duration-500">
               <Calendar className="w-5 h-5 text-cyan-400" />
               <span className="text-cyan-300 text-sm font-medium">
-                {upcomingEvents.length} Événement{upcomingEvents.length !== 1 ? 's' : ''} à venir
+                {upcomingEvents.length} événement{upcomingEvents.length !== 1 ? 's' : ''} à venir
               </span>
             </div>
             
@@ -268,79 +255,114 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-5xl mx-auto">
             {eventsLoading ? (
               <div className="flex justify-center py-12">
                 <div className="w-8 h-8 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin"></div>
               </div>
             ) : upcomingEvents.length > 0 ? (
-              <div className="flex flex-col space-y-6">
-                {upcomingEvents.map((event, index) => (
-                  <Link key={event.id} href={`/events/${event.id}`}>
-                    <Card className="group relative bg-black/40 border-cyan-500/20 backdrop-blur-2xl p-6 md:p-8 hover:border-cyan-400/60 transition-all duration-500 hover:shadow-2xl hover:shadow-cyan-500/20 hover:-translate-y-1 cursor-pointer rounded-2xl overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      
-                      <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-6">
-                        {/* Event Image */}
-                        <div className="relative w-full md:w-32 h-32 md:h-24 rounded-xl overflow-hidden flex-shrink-0">
-                          <Image
-                            src={event.imageUrl}
-                            alt={event.title}
-                            fill
-                            className="object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                          {isNewEvent(event.createdAt) && (
-                            <Badge className="absolute top-2 right-2 bg-gradient-to-r from-emerald-500 to-green-500 text-white text-xs px-2 py-1">
-                              Nouveau
-                            </Badge>
-                          )}
-                        </div>
+              <div className="grid gap-6 md:gap-8">
+                {upcomingEvents.map((event, index) => {
+                  const colors = [
+                    { 
+                      gradient: 'from-cyan-500/5 via-transparent to-transparent',
+                      border: 'border-cyan-500/20 hover:border-cyan-400/60',
+                      shadow: 'shadow-cyan-500/30 hover:shadow-cyan-500/40',
+                      accent: 'text-cyan-400',
+                      topBar: 'from-cyan-500 via-blue-500 to-transparent',
+                      imageBg: 'from-cyan-500 via-blue-600 to-sky-600'
+                    },
+                    { 
+                      gradient: 'from-blue-500/5 via-transparent to-transparent',
+                      border: 'border-blue-500/20 hover:border-blue-400/60',
+                      shadow: 'shadow-blue-500/30 hover:shadow-blue-500/40',
+                      accent: 'text-blue-400',
+                      topBar: 'from-blue-500 via-sky-500 to-transparent',
+                      imageBg: 'from-blue-500 via-sky-600 to-teal-600'
+                    },
+                    { 
+                      gradient: 'from-sky-500/5 via-transparent to-transparent',
+                      border: 'border-sky-500/20 hover:border-sky-400/60',
+                      shadow: 'shadow-sky-500/30 hover:shadow-sky-500/40',
+                      accent: 'text-sky-400',
+                      topBar: 'from-sky-500 via-teal-500 to-transparent',
+                      imageBg: 'from-sky-500 via-teal-600 to-emerald-600'
+                    }
+                  ];
+                  const colorScheme = colors[index % colors.length];
+                  
+                  return (
+                    <Link key={event.id} href={`/events/${event.id}`}>
+                      <Card className={`group relative bg-black/40 backdrop-blur-2xl p-6 md:p-8 transition-all duration-700 hover:shadow-2xl hover:-translate-y-3 overflow-hidden rounded-2xl ${colorScheme.border} ${colorScheme.shadow}`}>
+                        {/* Background gradient effect */}
+                        <div className={`absolute inset-0 bg-gradient-to-br ${colorScheme.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-700`} />
+                        
+                        {/* Top colored bar */}
+                        <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${colorScheme.topBar} opacity-0 group-hover:opacity-100 transition-all duration-700`} />
+                        
+                        <div className="relative z-10">
+                          <div className="flex flex-col lg:flex-row lg:items-center gap-6">
+                            {/* Event Image with DJ card style */}
+                            <div className={`relative w-full lg:w-48 h-48 lg:h-36 bg-gradient-to-br ${colorScheme.imageBg} rounded-2xl flex items-center justify-center shadow-2xl ${colorScheme.shadow.replace('hover:', '')} group-hover:${colorScheme.shadow.split('hover:')[1]} transition-all duration-700 group-hover:scale-110 group-hover:rotate-1 overflow-hidden`}>
+                              <Image
+                                src={event.imageUrl}
+                                alt={event.title}
+                                fill
+                                className="object-cover rounded-2xl"
+                              />
+                              {isNewEvent(event.createdAt) && (
+                                <Badge className="absolute top-3 right-3 bg-gradient-to-r border-none from-purple-500 to-fuchsia-800 text-white text-xs px-2 py-1 shadow-lg">
+                                  <span className="absolute inset-0 bg-gradient-to-r from-blue-600 via-cyan-600 to-sky-600 opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500"></span>
+                                  <span className="relative z-10 flex items-center justify-center">
+                                  Nouveau
+                                  </span>
+                                </Badge>
+                              )}
+                            </div>
 
-                        {/* Event Info */}
-                        <div className="flex-1">
-                          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                            <div className="flex-1">
-                              <h3 className="text-xl md:text-2xl font-bold text-white mb-2 group-hover:text-cyan-200 transition-colors duration-300">
+                            {/* Event Info */}
+                            <div className="flex-1 min-w-0">
+                              <h3 className={`text-2xl lg:text-3xl font-bold mb-4 text-white transition-colors duration-500 ${colorScheme.accent.replace('text-', 'group-hover:text-')}`}>
                                 {event.title}
                               </h3>
-                              <p className="text-gray-400 mb-3 line-clamp-2 group-hover:text-gray-300 transition-colors duration-300">
+                              <p className="text-gray-400 leading-relaxed text-base lg:text-lg mb-6 group-hover:text-gray-300 transition-colors duration-500">
                                 {event.description}
                               </p>
                               
-                              <div className="flex flex-wrap gap-4 text-sm text-gray-400">
+                              <div className="flex flex-wrap gap-6 text-sm mb-6">
                                 <div className="flex items-center gap-2">
-                                  <Calendar className="w-4 h-4 text-cyan-400" />
-                                  <span>{formatEventDate(event.startDate)}</span>
+                                  <Calendar className={`w-5 h-5 ${colorScheme.accent}`} />
+                                  <span className="text-gray-300 font-medium">{formatEventDate(event.startDate)}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <MapPin className="w-4 h-4 text-sky-400" />
-                                  <span>{event.location}</span>
+                                  <MapPin className={`w-5 h-5 ${colorScheme.accent}`} />
+                                  <span className="text-gray-300 font-medium truncate">{event.location}</span>
                                 </div>
+                              </div>
+
+                              {/* Tags */}
+                              <div className="flex flex-wrap gap-2">
+                                {event.tags.slice(0, 4).map((tag, tagIndex) => (
+                                  <Badge
+                                    key={tagIndex}
+                                    className={`${colorScheme.accent.replace('text-', 'bg-')}/20 ${colorScheme.accent} border ${colorScheme.accent.replace('text-', 'border-')}/30 text-xs px-3 py-1 hover:${colorScheme.accent.replace('text-', 'bg-')}/30 transition-colors`}
+                                  >
+                                    {tag}
+                                  </Badge>
+                                ))}
                               </div>
                             </div>
 
-                            {/* Tags */}
-                            <div className="flex flex-wrap gap-2">
-                              {event.tags.slice(0, 3).map((tag, tagIndex) => (
-                                <Badge
-                                  key={tagIndex}
-                                  className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs px-2 py-1 hover:bg-cyan-500/30 transition-colors"
-                                >
-                                  {tag}
-                                </Badge>
-                              ))}
+                            {/* Arrow Icon */}
+                            <div className="hidden lg:block">
+                              <ArrowRight className={`w-8 h-8 text-gray-400 transition-all duration-300 ${colorScheme.accent.replace('text-', 'group-hover:text-')} group-hover:translate-x-2`} />
                             </div>
                           </div>
                         </div>
-
-                        {/* Arrow Icon */}
-                        <div className="hidden md:block">
-                          <ArrowRight className="w-6 h-6 text-gray-400 group-hover:text-cyan-400 group-hover:translate-x-2 transition-all duration-300" />
-                        </div>
-                      </div>
-                    </Card>
-                  </Link>
-                ))}
+                      </Card>
+                    </Link>
+                  );
+                })}
               </div>
             ) : (
               <div className="text-center py-12">
@@ -367,7 +389,7 @@ export default function Home() {
 
 
       {/* Enhanced Features Section with better animations */}
-      <div className="relative py-16 md:py-32 bg-gradient-to-b from-black via-blue-950/10 to-black">
+      <div className="relative py-16 md:py-32 bg-gradient-to-b from-black/70 via-blue-950/10 to-purple-950/70">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-12 md:mb-20">
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent">

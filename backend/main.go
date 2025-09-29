@@ -58,6 +58,9 @@ func main() {
 	r.POST("/api/login", tonic.Handler(handler.Login, 200))
 	r.PUT("/events/:id", middleware.AuthMiddleware(), tonic.Handler(handler.UpdateEvent, 200))
 	r.DELETE("/events/:id", middleware.AuthMiddleware(), handler.DeleteEvent)
+
+	// Routes for the users
+	r.POST("/users", tonic.Handler(handler.CreateUser, 201))
 	port := conf.Port
 	log.Printf("Server starting on port %s", port)
 	r.Run(":" + port)

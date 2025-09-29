@@ -39,3 +39,7 @@ func (c *CreateEventInput) ToEvent() db.Event {
 type DeleteEventInput struct {
 	ID string `path:"id" validate:"alphanum"`
 }
+
+type CreateUserInput struct {
+	Email string `json:"email" validate:"email"`
+}

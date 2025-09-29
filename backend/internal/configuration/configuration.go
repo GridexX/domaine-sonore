@@ -9,6 +9,11 @@ type Config struct {
 	FrontendURL     string
 	DataDirectory   string
 	ImagesDirectory string
+	SmtpUser        string
+	SmtpFrom        string
+	SmtpPassword    string
+	SmtpHost        string
+	SmtpPort        string
 }
 
 // Create a static function to return a Config struct
@@ -20,5 +25,10 @@ func NewConfig() *Config {
 		FrontendURL:     utils.GetEnv("FRONTEND_URL", "http://localhost:3000"),
 		DataDirectory:   utils.GetEnv("DATA_DIRECTORY", "./data"),
 		ImagesDirectory: utils.GetEnv("IMAGES_DIRECTORY", "./data/uploads/images"),
+		SmtpUser:        utils.GetEnv("SMTP_USER", ""),
+		SmtpFrom:        utils.GetEnv("SMTP_FROM", ""),
+		SmtpPassword:    utils.GetEnv("SMTP_PASSWORD", ""),
+		SmtpHost:        utils.GetEnv("SMTP_HOST", ""),
+		SmtpPort:        utils.GetEnv("SMTP_PORT", "587"),
 	}
 }

@@ -21,8 +21,9 @@ import (
 )
 
 type Handler struct {
-	eventstore *db.EventStore
-	conf       *configuration.Config
+	eventstore  *db.EventStore
+	conf        *configuration.Config
+	userhandler *UserHandler
 }
 
 func NewHandler() (*Handler, error) {
@@ -36,8 +37,16 @@ func NewHandler() (*Handler, error) {
 	if err := os.MkdirAll(conf.ImagesDirectory, 0755); err != nil {
 		return nil, err
 	}
+	userhandler, err := NewUserHandler()
+	if err != nil {
+		return nil, err
+	}
 
-	return &Handler{eventstore: eventstore, conf: conf}, nil
+	return &Handler{eventstore: eventstore, conf: conf, userhandler: userhandler}, nil
+}
+
+func (h *Handler) CreateUser(c *gin.Context, userDTO *CreateUserInput) (db.User, error) {
+	return h.userhandler.CreateUser(c, userDTO)
 }
 
 type LoginInput struct {

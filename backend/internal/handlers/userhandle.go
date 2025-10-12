@@ -24,6 +24,14 @@ func NewUserHandler() (*UserHandler, error) {
 	return &UserHandler{userstore: userstore, conf: conf}, nil
 }
 
+func (h *UserHandler) ListUsers(c *gin.Context) ([]db.User, error) {
+	users, err := h.userstore.ListUsers(c.Request.Context())
+	if err != nil {
+		return nil, err
+	}
+	return users, nil
+}
+
 func (h *UserHandler) CreateUser(c *gin.Context, userDTO *CreateUserInput) (db.User, error) {
 	_, err := h.userstore.FindUser(c.Request.Context(), userDTO.Email)
 	if err == nil {

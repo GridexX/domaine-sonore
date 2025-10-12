@@ -90,9 +90,9 @@ export default function EventsPage() {
   const filteredEvents = events.filter(event => {
     const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          event.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesTag = !selectedTag || event.tags.includes(selectedTag);
+    const matchesTag = !selectedTag || event.tags.includes(selectedTag.toLowerCase());
     const futureEvent = new Date(event.endDate) >= new Date() && (!selectedTag && !searchTerm);
-    return matchesSearch && matchesTag && futureEvent;
+    return matchesSearch && matchesTag || futureEvent;
   });
 
 
@@ -202,7 +202,7 @@ export default function EventsPage() {
                 <Button
                   variant="outline"
                   onClick={() => setShowFilters(!showFilters)}
-                  className="border-blue-500/20 text-blue-300 hover:border-blue-500/60 hover:text-white backdrop-blur-md px-6 py-4 rounded-xl"
+                  className="relative flex-shrink-0 self-center place-self-center border-blue-500/20 h-full m-0 p-0 text-blue-300 hover:border-blue-500/60 hover:text-white backdrop-blur-md px-6 py-4 rounded-xl"
                 >
                   <Filter className="w-5 h-5 mr-2" />
                   Filtres

@@ -7,7 +7,7 @@ import axios from "axios"
 // Required for static export with dynamic routes
 export async function generateStaticParams(): Promise<ParamsProps[]> {
   try {
-    const {data} = await axios.get('http://localhost:8080/events');
+    const {data} = await api.get('/events');
     return data.map((event: { id: string }) => ({
         id: event.id,
       }));

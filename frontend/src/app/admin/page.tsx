@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Lock, Key, ArrowRight, CheckCircle, AlertCircle } from "lucide-react";
+import { Shield, Lock, Key, ArrowRight, CheckCircle, AlertCircle, Users } from "lucide-react";
 import Navbar from "@/components/ui/navbar";
 import { useFirstLoad } from "@/hooks/useFirstLoad";
 import api from "@/api/api";
@@ -215,7 +215,7 @@ export default function AdminPage() {
               </div>
 
               {/* Admin Actions */}
-              <div className={`max-w-4xl mx-auto grid md:grid-cols-2 gap-6 ${isFirstLoad ? 'animate-fade-in-up opacity-0 animation-delay-400' : ''}`}>
+              <div className={`max-w-4xl mx-auto grid md:grid-cols-3 gap-6 ${isFirstLoad ? 'animate-fade-in-up opacity-0 animation-delay-400' : ''}`}>
                 <Card 
                 className="group bg-black/40 border-blue-500/20 backdrop-blur-2xl p-8 rounded-2xl hover:border-blue-400/60 transition-all duration-300 cursor-pointer">
                   <Link href="/admin/create-event" className="text-center flex flex-col items-center">
@@ -238,18 +238,35 @@ export default function AdminPage() {
                 <Card 
                 className="group bg-black/40 border-blue-500/20 backdrop-blur-2xl p-8 rounded-2xl hover:border-blue-400/60 transition-all duration-300 cursor-pointer">
                   <Link href="/events" className="text-center flex flex-col items-center">
-                    <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                       <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                       </svg>
                     </div>
-                    <h3 className="text-2xl font-bold text-white mb-4">Gérer les Événements</h3>
+                    <h3 className="text-2xl font-bold text-white mb-4">Gérer les événements</h3>
                     <p className="text-gray-400 mb-6">Modifier ou supprimer des événements existants</p>
+                    <Button
+                      onClick={() => router.push('/events')}
+                      className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 py-2 rounded-lg"
+                    >
+                      Gérer
+                    </Button>
+                  </Link>
+                </Card>
+
+                <Card 
+                className="group bg-black/40 border-blue-500/20 backdrop-blur-2xl p-8 rounded-2xl hover:border-blue-400/60 transition-all duration-300 cursor-pointer">
+                  <Link href="/users" className="text-center flex flex-col items-center">
+                    <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Users className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-white mb-4">Gérer les utilisateurs</h3>
+                    <p className="text-gray-400 mb-6">Voir la liste des utilisateurs existants</p>
                     <Button
                       onClick={() => router.push('/events')}
                       className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-2 rounded-lg"
                     >
-                      Gérer
+                      Voir
                     </Button>
                   </Link>
                 </Card>

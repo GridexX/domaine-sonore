@@ -52,6 +52,19 @@ export default function EventDetailsPage({id}: ParamsProps) {
     });
   };
 
+  const shareEvent = async() => {
+    if(event === null) return;
+    try {
+      await navigator.share({
+        title: event.title,
+        text: event.description,
+        url: window.location.href
+      });
+    } catch (error) {
+      alert("Le partage n'est pas supporté sur ce navigateur.");
+    }
+  }
+
   const formatEventTime = (startDate: string, endDate: string) => {
     const start = new Date(startDate);
     const end = new Date(endDate);
@@ -359,15 +372,7 @@ export default function EventDetailsPage({id}: ParamsProps) {
                   <Button
                     variant="outline"
                     className="border-blue-500/50 text-blue-300 hover:text-white hover:border-blue-400 px-6 py-3 rounded-xl"
-                    onClick={() => {
-                      if (navigator.share) {
-                        navigator.share({
-                          title: event.title,
-                          text: event.description,
-                          url: window.location.href
-                        });
-                      }
-                    }}
+                    onClick={() => shareEvent()}
                   >
                     <Share2 className="w-5 h-5 mr-2" />
                     Partager
@@ -431,7 +436,7 @@ export default function EventDetailsPage({id}: ParamsProps) {
             <div className={`max-w-4xl mx-auto mt-12 text-center ${isFirstLoad ? 'animate-fade-in-up opacity-0 animation-delay-1000' : ''}`}>
               <Card className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20 backdrop-blur-2xl p-8 rounded-2xl">
                 <Music className="w-12 h-12 text-blue-400 mx-auto mb-4" />
-                <h3 className="text-xl font-bold text-white mb-2">Envie de plus ?</h3>
+                <h3 className="text-xl font-bold text-white mb-2">Envie d'en découvrir plus ?</h3>
                 <p className="text-gray-400 mb-6">
                   Découvrez tous nos événements et ne manquez aucune de nos soirées groovy !
                 </p>

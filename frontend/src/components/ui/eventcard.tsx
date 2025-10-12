@@ -106,13 +106,14 @@ export const EventCard = ({ event, index, isAdmin }: EventCardProps) => {
     
                             {/* Action Button */}
                             {!isPastEvent && (
-
+                              <Link href={`/events/${event.id}`} passHref>
                                 <Button className="w-full bg-gradient-to-r from-blue-600 via-cyan-600 to-sky-600 hover:from-blue-700 hover:via-cyan-700 hover:to-sky-700 text-white border-0 py-3 text-sm font-semibold rounded-xl transform transition-all duration-300 hover:scale-105 group-hover:shadow-lg group-hover:shadow-blue-500/30">
                               <span className="flex items-center justify-center gap-2">
                                 En savoir plus
                                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                               </span>
                             </Button>
+                            </Link>
                             )}
                           </div>
                           <style jsx>{`

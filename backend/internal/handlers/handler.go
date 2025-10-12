@@ -49,6 +49,10 @@ func (h *Handler) CreateUser(c *gin.Context, userDTO *CreateUserInput) (db.User,
 	return h.userhandler.CreateUser(c, userDTO)
 }
 
+func (h *Handler) ListUsers(c *gin.Context) ([]db.User, error) {
+	return h.userhandler.ListUsers(c)
+}
+
 type LoginInput struct {
 	Token string `json:"token" validate:"required,min=8"`
 }

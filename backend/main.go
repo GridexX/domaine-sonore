@@ -61,6 +61,7 @@ func main() {
 
 	// Routes for the users
 	r.POST("/users", tonic.Handler(handler.CreateUser, 201))
+	r.GET("/api/users", middleware.AuthMiddleware(), tonic.Handler(handler.ListUsers, 200))
 	port := conf.Port
 	log.Printf("Server starting on port %s", port)
 	r.Run(":" + port)

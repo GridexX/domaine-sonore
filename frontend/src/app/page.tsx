@@ -407,7 +407,7 @@ export default function Home() {
               <div className="relative z-10">
                 <div className="w-16 md:w-60 h-16 md:h-60 bg-gradient-to-br from-blue-500 via-cyan-600 to-sky-600 rounded-2xl md:rounded-3xl mb-6 md:mb-8 flex items-center justify-center shadow-2xl shadow-blue-500/40 group-hover:shadow-blue-500/60 transition-all duration-700 group-hover:scale-110 group-hover:rotate-3">
                   {/* <div className="w-8 md:w-10 h-8 md:h-10 bg-white rounded-xl" /> */}
-                  <Image src={'https://i1.sndcdn.com/avatars-NL7zSeyG2m1ytFiA-bAALNw-t1080x1080.jpg'} className={'rounded-lg'} alt={'GridexX'} width={200} height={50}/>
+                  <Image src={'https://i1.sndcdn.com/avatars-X8st97DoMKY3UHhC-hMJwog-t1080x1080.jpg'} className={'rounded-lg'} alt={'GridexX'} width={200} height={50}/>
                 </div>
                 <h3 className="text-2xl md:text-3xl font-bold mb-4 md:mb-6 text-white group-hover:text-blue-200 transition-colors duration-500">GridexX</h3>
                 <p className="text-gray-400 leading-relaxed text-base md:text-lg group-hover:text-gray-300 transition-colors duration-500">

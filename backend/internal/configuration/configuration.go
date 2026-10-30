@@ -14,6 +14,8 @@ type Config struct {
 	SmtpPassword    string
 	SmtpHost        string
 	SmtpPort        string
+	NotionApiKey    string
+	DatabaseID      string
 }
 
 // Create a static function to return a Config struct
@@ -30,5 +32,7 @@ func NewConfig() *Config {
 		SmtpPassword:    utils.GetEnv("SMTP_PASSWORD", ""),
 		SmtpHost:        utils.GetEnv("SMTP_HOST", ""),
 		SmtpPort:        utils.GetEnv("SMTP_PORT", "587"),
+		NotionApiKey:    utils.GetEnv("NOTION_API_KEY", ""),
+		DatabaseID:      utils.GetEnv("DATABASE_ID", ""),
 	}
 }

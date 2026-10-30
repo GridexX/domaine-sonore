@@ -50,7 +50,7 @@ func main() {
 	// Serve static files (uploaded images)
 	r.Static("/uploads", "./data/uploads")
 
-	r.GET("/events", tonic.Handler(handler.GetEvents, 200))
+	r.GET("/events", middleware.PassVariableIfAdminToken(), tonic.Handler(handler.GetEvents, 200))
 	r.GET("/events/:id", tonic.Handler(handler.GetEvent, 200))
 	r.POST("/events", middleware.AuthMiddleware(), tonic.Handler(handler.CreateEvent, 201))
 	r.POST("/api/events", handler.CreateEventWithUpload)    // New multipart form endpoint (auth handled internally)

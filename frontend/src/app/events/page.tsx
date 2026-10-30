@@ -39,7 +39,7 @@ export default function EventsPage() {
     setIsAdmin(!!token);
 
     // Fetch events from the backend API
-    api.get("/events")
+    api.get("/events", { headers: { 'Authorization': token ? `Bearer ${token}` : '' } })
       .then(response => setEvents(response.data))
       .catch(error => console.error("Error fetching events:", error))
       .finally(() => setIsLoading(false));
@@ -91,8 +91,11 @@ export default function EventsPage() {
     const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          event.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesTag = !selectedTag || event.tags.includes(selectedTag.toLowerCase());
-    const futureEvent = new Date(event.endDate) >= new Date() && (!selectedTag && !searchTerm);
-    return matchesSearch && matchesTag || futureEvent;
+    const futureEvent = new Date(event.endDate) >= new Date();
+    if (searchTerm || selectedTag) {  
+      return matchesSearch && matchesTag 
+    }
+    return futureEvent; 
   });
 
 

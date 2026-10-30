@@ -22,6 +22,7 @@ import (
 
 type Handler struct {
 	eventstore  *db.EventStore
+	eventstore2 *db.NotionEventStore
 	conf        *configuration.Config
 	userhandler *UserHandler
 }
@@ -29,6 +30,11 @@ type Handler struct {
 func NewHandler() (*Handler, error) {
 	conf := configuration.NewConfig()
 	eventstore, err := db.NewEventStore(db.NewJsonMapper(conf.DataDirectory))
+	if err != nil {
+		return nil, err
+	}
+
+	eventstore2, err := db.NewNotionEventStore(conf.NotionApiKey, conf.DatabaseID)
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +48,7 @@ func NewHandler() (*Handler, error) {
 		return nil, err
 	}
 
-	return &Handler{eventstore: eventstore, conf: conf, userhandler: userhandler}, nil
+	return &Handler{eventstore: eventstore, eventstore2: eventstore2, conf: conf, userhandler: userhandler}, nil
 }
 
 func (h *Handler) CreateUser(c *gin.Context, userDTO *CreateUserInput) (db.User, error) {
@@ -67,31 +73,51 @@ func (h *Handler) Login(c *gin.Context, input *LoginInput) error {
 	return nil
 }
 
-func (h *Handler) GetEvents(c *gin.Context) ([]db.Event, error) {
-	events, err := h.eventstore.ListEvents(c.Request.Context())
+func (h *Handler) GetEvents(c *gin.Context) ([]db.EventI, error) {
+	isAdmin, ok := c.Get("isAdmin")
+	e, err := h.eventstore2.ListEvents(c.Request.Context())
 	if err != nil {
 		return nil, err
 	}
-	for i := range events {
-		// Add the backend URL to the image path if the URL is relative
-		if len(events[i].ImageURL) > 0 && events[i].ImageURL[0] == '/' {
-			events[i].ImageURL = fmt.Sprintf("%s%s", h.conf.BackendURL, events[i].ImageURL)
+
+	events := make([]db.EventI, len(e))
+	for i, ev := range e {
+		var event db.EventI
+		if ok && isAdmin.(bool) {
+			event = ev.ToPrivateEvent()
+		} else {
+			event = ev.ToPublicEvent()
 		}
+		// Add the backend URL to the image path if the URL is relative
+		switch evt := event.(type) {
+		case db.PrivateEvent:
+			if len(evt.ImageURL) > 0 && evt.ImageURL[0] == '/' {
+				evt.ImageURL = fmt.Sprintf("%s%s", h.conf.BackendURL, evt.ImageURL)
+				event = evt
+			}
+		case db.PublicEvent:
+			if len(evt.ImageURL) > 0 && evt.ImageURL[0] == '/' {
+				evt.ImageURL = fmt.Sprintf("%s%s", h.conf.BackendURL, evt.ImageURL)
+				event = evt
+			}
+		}
+		events[i] = event
 	}
 	return events, nil
 }
 
-func (h *Handler) GetEvent(c *gin.Context) (db.Event, error) {
+func (h *Handler) GetEvent(c *gin.Context) (db.EventI, error) {
+	var resp db.EventI
 	id := c.Param("id")
 	if id == "" {
-		return db.Event{}, errors.New("event ID is required")
+		return resp, errors.New("event ID is required")
 	}
 
-	event, err := h.eventstore.GetEvent(c.Request.Context(), id)
+	e, err := h.eventstore2.GetEvent(c.Request.Context(), id)
 	if err != nil {
-		return db.Event{}, err
+		return resp, err
 	}
-
+	event := e.ToPrivateEvent()
 	// Add the backend URL to the image path if the URL is relative
 	if len(event.ImageURL) > 0 && event.ImageURL[0] == '/' {
 		event.ImageURL = fmt.Sprintf("%s%s", h.conf.BackendURL, event.ImageURL)
@@ -100,6 +126,7 @@ func (h *Handler) GetEvent(c *gin.Context) (db.Event, error) {
 	return event, nil
 }
 
+// TODO
 func (h *Handler) CreateEvent(c *gin.Context, eventDTO *CreateEventInput) (db.Event, error) {
 	eventDB, _ := h.eventstore.GetEvent(c.Request.Context(), eventDTO.ID)
 	if eventDB.ID != "" {
